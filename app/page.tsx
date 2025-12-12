@@ -1,6 +1,7 @@
 import FeaturesSection from "@/components/feature";
 import HowItWorks from "@/components/how-it-works";
 import Navbar from "@/components/navbar";
+import Testimonials from "@/components/testimonials";
 import HeroSection from "@/components/ui/hero";
 
 const Home = () => {
@@ -10,8 +11,8 @@ const Home = () => {
       <HeroSection />
       <FeaturesSection />
       <HowItWorks />
-      {/* <Testimonials />
-      <CTASection />
+      <Testimonials />
+      {/* <CTASection />
       <Footer />  */}
     </div>
   );
