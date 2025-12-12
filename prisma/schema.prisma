@@ -12,3 +12,272 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+// 
+model User {
+  id          String   @id @default(cuid())
+  email       String   @unique
+  name        String?
+  avatarUrl   String?
+  role        UserRole @default(BRAND)
+  companyName String?
+  companySize String?
+  industry    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  brandProfile        BrandProfile?
+  manufacturerProfile ManufacturerProfile?
+  chats               ChatParticipant[]
+  messages            Message[]
+  briefs              Brief[]
+  proposals           Proposal[]
+  notifications       Notification[]
+  bookmarks           Bookmark[]
+  aiassistantLogs     AIAssistantLog[]
+
+  @@index([email, role])
+}
+
+enum UserRole {
+  BRAND
+  MANUFACTURER
+  ADMIN
+}
+
+model BrandProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  brandType    String? // B2B, B2C, etc.
+  targetMarket String[]
+  budgetRange  String?
+  website      String?
+  socialLinks  Json?
+  preferences  Json? // Manufacturing preferences
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relations
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  briefs  Brief[]
+  reviews Review[]
+}
+
+model ManufacturerProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  businessName     String
+  businessType     String // OEM, ODM, Private Label, etc.
+  capabilities     String[]
+  certifications   String[]
+  minOrderQuantity Int?
+  maxOrderQuantity Int?
+  leadTime         String?
+  location         String?
+  facilities       Json?
+  verified         Boolean  @default(false)
+  rating           Float?   @default(0)
+  totalProjects    Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  // Relations
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  proposals  Proposal[]
+  reviews    Review[]
+  bookmarks  Bookmark[]
+  briefViews BriefView[]
+}
+
+model Brief {
+  id           String      @id @default(cuid())
+  title        String
+  description  String
+  category     String
+  subcategory  String?
+  quantity     Int
+  budgetMin    Float
+  budgetMax    Float
+  deadline     DateTime
+  status       BriefStatus @default(DRAFT)
+  aiGenerated  Boolean     @default(false)
+  requirements Json // Additional requirements
+  files        String[] // File URLs
+  brandId      String
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  // Relations
+  brand      BrandProfile @relation(fields: [brandId], references: [id], onDelete: Cascade)
+  proposals  Proposal[]
+  briefViews BriefView[]
+  bookmarks  Bookmark[]
+  user       User?        @relation(fields: [userId], references: [id])
+  userId     String?
+
+  @@index([status, category, createdAt])
+}
+
+enum BriefStatus {
+  DRAFT
+  PUBLISHED
+  MATCHED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}
+
+model Proposal {
+  id             String         @id @default(cuid())
+  briefId        String
+  manufacturerId String
+  price          Float
+  deliveryTime   String
+  terms          String?
+  notes          String?
+  status         ProposalStatus @default(PENDING)
+  counterOffer   Json? // Counter offer details
+  acceptedAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  // Relations
+  brief        Brief               @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  manufacturer ManufacturerProfile @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  messages     Message[]
+  user         User?               @relation(fields: [userId], references: [id])
+  userId       String?
+  review       Review?
+
+  @@unique([briefId, manufacturerId])
+  @@index([status, createdAt])
+}
+
+enum ProposalStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  COUNTERED
+  WITHDRAWN
+}
+
+model Chat {
+  id            String            @id @default(cuid())
+  briefId       String?
+  proposalId    String?
+  participants  ChatParticipant[]
+  messages      Message[]
+  lastMessageAt DateTime?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  @@index([lastMessageAt])
+}
+
+model ChatParticipant {
+  id       String   @id @default(cuid())
+  userId   String
+  chatId   String
+  joinedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chat Chat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, chatId])
+}
+
+model Message {
+  id        String   @id @default(cuid())
+  content   String
+  chatId    String
+  senderId  String
+  fileUrl   String?
+  fileType  String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  chat       Chat      @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  sender     User      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  proposal   Proposal? @relation(fields: [proposalId], references: [id])
+  proposalId String?
+}
+
+model Bookmark {
+  id             String   @id @default(cuid())
+  userId         String
+  briefId        String?
+  manufacturerId String?
+  createdAt      DateTime @default(now())
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  brief        Brief?               @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  manufacturer ManufacturerProfile? @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, briefId, manufacturerId])
+}
+
+model BriefView {
+  id             String   @id @default(cuid())
+  briefId        String
+  manufacturerId String
+  viewedAt       DateTime @default(now())
+
+  brief        Brief               @relation(fields: [briefId], references: [id], onDelete: Cascade)
+  manufacturer ManufacturerProfile @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+
+  @@unique([briefId, manufacturerId])
+}
+
+model Review {
+  id             String   @id @default(cuid())
+  proposalId     String
+  manufacturerId String
+  brandId        String
+  rating         Int // 1-5
+  comment        String?
+  createdAt      DateTime @default(now())
+
+  proposal     Proposal            @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  manufacturer ManufacturerProfile @relation(fields: [manufacturerId], references: [id], onDelete: Cascade)
+  brand        BrandProfile        @relation(fields: [brandId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  read      Boolean          @default(false)
+  link      String?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read, createdAt])
+}
+
+enum NotificationType {
+  NEW_BRIEF
+  PROPOSAL_RECEIVED
+  PROPOSAL_ACCEPTED
+  MESSAGE
+  SYSTEM
+}
+
+model AIAssistantLog {
+  id        String   @id @default(cuid())
+  userId    String
+  sessionId String
+  query     String
+  response  String
+  metadata  Json?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sessionId, createdAt])
+}
