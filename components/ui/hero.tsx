@@ -181,7 +181,7 @@ export default function HeroSection() {
                 {/* AI Assistant */}
                 <div className="mt-6 p-4 bg-linear-to-r from-blue-50 to-purple-50 rounded-xl">
                   <div className="flex items-center mb-2">
-                    <div className="h-8 w-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-3">
+                    <div className="h-8 w-8 rounded-full bg-linear-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-3">
                       <Sparkles className="h-4 w-4 text-white" />
                     </div>
                     <div className="font-medium text-gray-900">

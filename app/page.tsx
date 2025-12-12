@@ -1,3 +1,4 @@
+import FeaturesSection from "@/components/feature";
 import Navbar from "@/components/navbar";
 import HeroSection from "@/components/ui/hero";
 
@@ -6,8 +7,8 @@ const Home = () => {
     <div className="min-h-screen bg-linear-to-b from-white to-gray-50">
       <Navbar />
       <HeroSection />
-      {/* <FeaturesSection />
-      <HowItWorks />
+      <FeaturesSection />
+      {/* <HowItWorks />
       <Testimonials />
       <CTASection />
       <Footer /> */}
