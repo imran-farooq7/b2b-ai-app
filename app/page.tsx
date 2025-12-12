@@ -1,5 +1,6 @@
 import CTASection from "@/components/cta";
 import FeaturesSection from "@/components/feature";
+import Footer from "@/components/footer";
 import HowItWorks from "@/components/how-it-works";
 import Navbar from "@/components/navbar";
 import Testimonials from "@/components/testimonials";
@@ -14,7 +15,7 @@ const Home = () => {
       <HowItWorks />
       <Testimonials />
       <CTASection />
-      {/* <Footer />   */}
+      <Footer />
     </div>
   );
 };
