@@ -1,7 +1,18 @@
-import Navbar from "@/components/ui/navbar";
+import Navbar from "@/components/navbar";
+import HeroSection from "@/components/ui/hero";
 
 const Home = () => {
-  return <Navbar />;
+  return (
+    <div className="min-h-screen bg-linear-to-b from-white to-gray-50">
+      <Navbar />
+      <HeroSection />
+      {/* <FeaturesSection />
+      <HowItWorks />
+      <Testimonials />
+      <CTASection />
+      <Footer /> */}
+    </div>
+  );
 };
 
 export default Home;
