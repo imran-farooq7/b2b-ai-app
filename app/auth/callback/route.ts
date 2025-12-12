@@ -1,5 +1,5 @@
 // app/auth/callback/route.ts
-import { createSupabaseServerClient } from "@/lib/supabase/supabase";
+import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -8,7 +8,7 @@ export async function GET(request: Request) {
   const next = requestUrl.searchParams.get("next") || "/dashboard";
 
   if (code) {
-    const supabase = await createSupabaseServerClient();
+    const supabase = await createClient();
 
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
