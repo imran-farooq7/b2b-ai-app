@@ -1,4 +1,5 @@
 import FeaturesSection from "@/components/feature";
+import HowItWorks from "@/components/how-it-works";
 import Navbar from "@/components/navbar";
 import HeroSection from "@/components/ui/hero";
 
@@ -8,10 +9,10 @@ const Home = () => {
       <Navbar />
       <HeroSection />
       <FeaturesSection />
-      {/* <HowItWorks />
-      <Testimonials />
+      <HowItWorks />
+      {/* <Testimonials />
       <CTASection />
-      <Footer /> */}
+      <Footer />  */}
     </div>
   );
 };
